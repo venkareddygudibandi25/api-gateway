@@ -1,0 +1,45 @@
+server:
+  port: 8072
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    config:
+      enabled: false
+    gateway:
+      discovery:
+        locator:
+          enabled: false
+      routes:
+        - id: accounts-service
+          uri: lb://accounts-service
+          predicates:
+            - Path=/bank/accounts, /bank/accounts/**
+          filters:
+            - RewritePath=/bank/accounts(?<segment>/?.*), /api/accounts$\{segment}
+        - id: customer-details
+          uri: lb://accounts-service
+          predicates:
+            - Path=/bank/customer, /bank/customer/**
+          filters:
+            - RewritePath=/bank/customer(?<segment>/?.*), /customer$\{segment}
+        - id: loans-service
+          uri: lb://loans-service
+          predicates:
+            - Path=/bank/loans, /bank/loans/**
+          filters:
+            - RewritePath=/bank/loans(?<segment>/?.*), /api/loans$\{segment}
+        - id: cards-service
+          uri: lb://cards-service
+          predicates:
+            - Path=/bank/cards, /bank/cards/**
+          filters:
+            - RewritePath=/bank/cards(?<segment>/?.*), /api/cards$\{segment}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8070/eureka/
+  instance:
+    prefer-ip-address: true
